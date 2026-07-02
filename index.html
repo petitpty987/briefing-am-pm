@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Briefing Operativo AM / PM</title>
+<style>
+  :root{--green:#0b6b43;--green2:#0f8b56;--light:#eef8f2;--dark:#163326;--gray:#6b7280;--line:#d7e6dc;--bg:#f7faf8;--red:#b42318;--redbg:#fff1f0;}
+  *{box-sizing:border-box}
+  html{min-height:100%;-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#16251c;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+  header{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:calc(22px + env(safe-area-inset-top)) 16px 18px;border-bottom-left-radius:22px;border-bottom-right-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  h1{font-size:22px;margin:0 0 6px;font-weight:800;letter-spacing:.2px}
+  .sub{font-size:13px;opacity:.95;line-height:1.35}
+  main{max-width:820px;margin:0 auto;padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(11,107,67,.06)}
+  .section-title{font-size:16px;font-weight:800;color:var(--green);margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--light);color:var(--green);font-size:12px;padding:4px 8px;border-radius:999px;font-weight:700}
+  label{display:block;font-weight:700;font-size:13px;margin:10px 0 5px;color:#21382b}
+  input,select,textarea{width:100%;max-width:100%;border:1px solid #cbd8cf;border-radius:12px;padding:12px;font-size:16px;background:#fff;color:#111827;outline:none;}
+  input:not([type="checkbox"]),select,textarea{-webkit-appearance:none;appearance:none;}
+  textarea{min-height:82px;resize:vertical;line-height:1.35}
+  select{background-image:linear-gradient(45deg,transparent 50%,#6b7280 50%),linear-gradient(135deg,#6b7280 50%,transparent 50%);background-position:calc(100% - 18px) calc(50% - 3px),calc(100% - 13px) calc(50% - 3px);background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px;}
+  input[type="date"],input[type="time"]{min-height:46px;}
+  input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(15,139,86,.12)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:650px){.grid,.grid3{grid-template-columns:1fr} h1{font-size:20px} main{padding:12px 10px calc(26px + env(safe-area-inset-bottom))}.btns{grid-template-columns:1fr!important}.actions{position:static!important;margin-top:14px;padding-bottom:calc(12px + env(safe-area-inset-bottom));backdrop-filter:none;-webkit-backdrop-filter:none}.card{scroll-margin-top:12px;scroll-margin-bottom:18px}.output{font-size:14px}}
+  .checkrow{border:1px solid var(--line);border-radius:14px;padding:10px;margin:9px 0;background:#fbfdfb;display:block;visibility:visible;opacity:1}
+  #checklist{display:block;visibility:visible;min-height:1px}
+  .check-head{display:flex;gap:10px;align-items:flex-start;width:100%}
+  input[type="checkbox"]{-webkit-appearance:checkbox!important;appearance:auto!important;width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;padding:0!important;margin:0 8px 0 0!important;border:1px solid var(--green)!important;background:#fff!important;accent-color:var(--green);display:inline-block!important;vertical-align:middle;flex:0 0 auto}
+  .check-head input[type="checkbox"]{margin-top:1px!important}
+  .check-title{font-weight:800;font-size:14px;color:#16251c;line-height:1.25}
+  .check-desc{font-size:12.5px;color:var(--gray);line-height:1.35;margin-top:3px}
+  .note{margin-top:8px}
+  .actions{position:sticky;bottom:0;background:rgba(247,250,248,.96);padding:10px 0 calc(2px + env(safe-area-inset-bottom));margin-top:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 10px;font-size:15px;font-weight:800;cursor:pointer;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .primary{background:var(--green);color:white}
+  .secondary{background:#e8f3ec;color:var(--green)}
+  .whatsapp{background:#25D366;color:#063b1c}
+  .danger{background:#fff0f0;color:#a12121;border:1px solid #ffd2d2}
+  .wide{grid-column:1/-1}
+  .small{font-size:12px;color:var(--gray);line-height:1.35;margin:8px 2px 0}
+  .output{white-space:pre-wrap;background:#f3f7f4;border:1px dashed #b8d4c2;border-radius:14px;padding:12px;font-size:13px;line-height:1.45;display:none;max-height:none;overflow:visible;word-break:break-word;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+  .success,.error{display:none;border-radius:12px;padding:10px;font-weight:700;font-size:13px;margin-top:10px;line-height:1.35}
+  .success{background:#eaf8ef;color:#0b6b43;border:1px solid #bde5cb}
+  .error{background:var(--redbg);color:var(--red);border:1px solid #ffd2d2}
+  .footer{font-size:11px;text-align:center;color:#7c8a80;margin-top:18px}
+  .required{color:#b42318}
+  .hint{font-size:12px;color:var(--gray);margin-top:5px;line-height:1.35}
+  @media print{
+    header,.actions,form > section:not(#reporteSection),.footer{display:none!important}
+    body{background:#fff;color:#000}
+    main{max-width:none;padding:0}
+    .card{box-shadow:none;border:0;margin:0;padding:0}
+    .output{display:block!important;border:0;background:#fff;color:#000;font-size:12pt;white-space:pre-wrap}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Briefing Operativo AM / PM</h1>
+  <div class="sub">Formulario móvil para alinear al equipo y generar constancia diaria del turno.</div>
+</header>
+<main>
+<form id="briefingForm" novalidate>
+  <section class="card">
+    <h2 class="section-title">Datos generales <span class="badge">Obligatorio</span></h2>
+    <div class="grid">
+      <div><label for="fecha">Fecha <span class="required">*</span></label><input type="date" id="fecha" required></div>
+      <div><label for="turno">Turno <span class="required">*</span></label><select id="turno" required><option value="">Seleccione</option><option>AM</option><option>PM</option></select></div>
+      <div><label for="cdc">CDC <span class="required">*</span></label><select id="cdc" required><option value="">Seleccione</option><option>Guy Fieri</option><option>Petit Gourmet</option><option>Hot Dog Fly</option><option>CDC Petit G&amp;G</option><option>Otro</option></select></div>
+      <div><label for="supervisor">Supervisor <span class="required">*</span></label><input type="text" id="supervisor" placeholder="Nombre del supervisor" required></div>
+    </div>
+    <div class="grid">
+      <div><label for="hora">Hora de briefing</label><input type="time" id="hora"></div>
+      <div><label for="presentes">Cantidad de colaboradores presentes</label><input type="number" id="presentes" min="0" placeholder="Ej. 12"></div>
+    </div>
+    <label for="nombresPresentes">Nombres de colaboradores presentes</label>
+    <textarea id="nombresPresentes" placeholder="Ej. Juan Pérez, María López, Carlos Gómez"></textarea>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Producto foco del día</h2>
+    <div class="grid">
+      <div><label for="alimento">Alimento a impulsar</label><input type="text" id="alimento" placeholder="Ej. Caldo de pollo"></div>
+      <div><label for="bebida">Bebida a impulsar</label><input type="text" id="bebida" placeholder="Ej. Limonada hierbabuena"></div>
+    </div>
+    <label for="estrategia">Estrategia de venta sugestiva</label>
+    <textarea id="estrategia" placeholder="Ej. Ofrecer bebida, complemento, postre o promoción activa."></textarea>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Objetivos de venta</h2>
+    <div class="grid3">
+      <div><label for="metaSalonero">Meta por salonero $</label><input type="number" id="metaSalonero" step="0.01" min="0"></div>
+      <div><label for="metaCajero">Meta por cajero $</label><input type="number" id="metaCajero" step="0.01" min="0"></div>
+      <div><label for="metaGeneral">Meta general CDC $</label><input type="number" id="metaGeneral" step="0.01" min="0"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Checklist del briefing</h2>
+    <div id="checklist">
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk0"><div><div class="check-title">1. Apertura del briefing</div><div class="check-desc">Saludar al equipo, confirmar asistencia y reforzar actitud positiva.</div></div></div>
+        <textarea class="note" id="note0" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk1"><div><div class="check-title">2. Producto foco del día</div><div class="check-desc">Definir alimento y bebida que se debe impulsar durante el turno.</div></div></div>
+        <textarea class="note" id="note1" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk2"><div><div class="check-title">3. Objetivo de venta</div><div class="check-desc">Compartir meta por salonero, cajero y meta general del CDC.</div></div></div>
+        <textarea class="note" id="note2" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk3"><div><div class="check-title">4. Venta sugestiva</div><div class="check-desc">Recordar frases clave para ofrecer bebida, complemento, postre o promoción.</div></div></div>
+        <textarea class="note" id="note3" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk4"><div><div class="check-title">5. Mensaje de motivación</div><div class="check-desc">Motivar al equipo a vender, sonreír, apoyar y dar la milla extra.</div></div></div>
+        <textarea class="note" id="note4" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk5"><div><div class="check-title">6. Servicio al invitado</div><div class="check-desc">Reforzar saludo, amabilidad, rapidez, escucha activa y despedida cordial.</div></div></div>
+        <textarea class="note" id="note5" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk6"><div><div class="check-title">7. Limpieza y presentación</div><div class="check-desc">Verificar uniformes, imagen personal, mesas, barra, vitrinas y estaciones.</div></div></div>
+        <textarea class="note" id="note6" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk7"><div><div class="check-title">8. Inventarios y disponibilidad</div><div class="check-desc">Confirmar productos disponibles, faltantes, vencimientos, porciones y mermas.</div></div></div>
+        <textarea class="note" id="note7" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk8"><div><div class="check-title">9. Novedades operativas</div><div class="check-desc">Comunicar cambios de receta, promociones o instrucciones de gerencia.</div></div></div>
+        <textarea class="note" id="note8" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk9"><div><div class="check-title">10. Seguridad y cumplimiento</div><div class="check-desc">Mantener áreas despejadas, cuidar equipos y cumplir normas del aeropuerto.</div></div></div>
+        <textarea class="note" id="note9" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk10"><div><div class="check-title">11. Compromisos del turno</div><div class="check-desc">Asignar responsables para ventas, inventarios, limpieza y seguimiento.</div></div></div>
+        <textarea class="note" id="note10" placeholder="Observación / acción tomada"></textarea>
+      </div>
+      <div class="checkrow">
+        <div class="check-head"><input type="checkbox" id="chk11"><div><div class="check-title">12. Cierre del briefing</div><div class="check-desc">Confirmar dudas, reforzar metas y cerrar con energía positiva.</div></div></div>
+        <textarea class="note" id="note11" placeholder="Observación / acción tomada"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Inventario y novedades</h2>
+    <label for="inventario">Productos disponibles / faltantes</label>
+    <textarea id="inventario" placeholder="Detalle productos disponibles, faltantes o próximos a agotarse."></textarea>
+    <label for="mermas">Mermas, vencimientos o porciones a controlar</label>
+    <textarea id="mermas" placeholder="Detalle cualquier punto de control de inventario."></textarea>
+    <label for="novedades">Novedades operativas del día</label>
+    <textarea id="novedades" placeholder="Cambios de receta, promociones, instrucciones de gerencia, productos no disponibles."></textarea>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Compromisos y evidencia</h2>
+    <label for="compromisos">Responsables y tareas asignadas</label>
+    <textarea id="compromisos" placeholder="Ej. Juan: impulsar bebida foco. María: revisar inventario. Carlos: seguimiento de limpieza."></textarea>
+    <label for="evidencia">Subir evidencia</label>
+    <input type="file" id="evidencia" accept="image/*,.pdf" multiple>
+    <div class="hint">Nota: por seguridad del navegador, el informe registra el nombre de los archivos seleccionados. Para enviar las fotos, adjúntelas directamente en WhatsApp si se requiere.</div>
+    <label for="motivacion">Mensaje de motivación</label>
+    <textarea id="motivacion">Equipo, hoy tenemos una nueva oportunidad para superar la meta, brindar un excelente servicio y demostrar el compromiso que nos caracteriza. Cada venta, cada sonrisa y cada buena atención hacen la diferencia. ¡Vamos con todo!</textarea>
+    <label><input type="checkbox" id="confirmacion" style="width:auto;margin-right:8px;accent-color:var(--green)">Confirmo que el briefing fue realizado con el equipo presente.</label>
+  </section>
+
+  <section class="card" id="reporteSection">
+    <h2 class="section-title">Informe generado</h2>
+    <div id="msg" class="success"></div>
+    <div id="err" class="error"></div>
+    <div id="output" class="output" tabindex="0"></div>
+  </section>
+
+  <div class="actions">
+    <div class="btns">
+      <button type="button" class="btn primary" id="btnGenerar" onclick="generarInforme();return false;">Generar informe</button>
+      <button type="button" class="btn secondary" id="btnCopiar" onclick="copiarInforme();return false;">Copiar informe</button>
+      <button type="button" class="btn whatsapp" id="btnWhatsapp" onclick="abrirWhatsapp();return false;">Abrir WhatsApp</button>
+      <button type="button" class="btn secondary" id="btnGuardar" onclick="guardarLocal();return false;">Guardar en celular</button>
+      <button type="button" class="btn secondary" id="btnTXT" onclick="descargarInforme();return false;">Descargar informe</button>
+      <button type="button" class="btn secondary" id="btnCSV" onclick="exportarCSV();return false;">Exportar CSV</button>
+      <button type="button" class="btn secondary" id="btnImprimir" onclick="imprimirInforme();return false;">Imprimir / PDF</button>
+      <button type="button" class="btn danger" id="btnLimpiar" onclick="limpiarFormulario();return false;">Limpiar</button>
+    </div>
+    <div class="small">Uso recomendado: abrir en el celular y agregar a pantalla de inicio desde el navegador. El botón WhatsApp abre la app con el texto del informe listo para enviar.</div>
+  </div>
+</form>
+<div class="footer">Mera Corporation Panamá · Briefing Operativo AM / PM · Versión iPhone / Android · Checklist visible</div>
+</main>
+<script>
+(function(){
+'use strict';
+
+var puntos = [
+  ['Apertura del briefing','Saludar al equipo, confirmar asistencia y reforzar actitud positiva.'],
+  ['Producto foco del día','Definir alimento y bebida que se debe impulsar durante el turno.'],
+  ['Objetivo de venta','Compartir meta por salonero, cajero y meta general del CDC.'],
+  ['Venta sugestiva','Recordar frases clave para ofrecer bebida, complemento, postre o promoción.'],
+  ['Mensaje de motivación','Motivar al equipo a vender, sonreír, apoyar y dar la milla extra.'],
+  ['Servicio al invitado','Reforzar saludo, amabilidad, rapidez, escucha activa y despedida cordial.'],
+  ['Limpieza y presentación','Verificar uniformes, imagen personal, mesas, barra, vitrinas y estaciones.'],
+  ['Inventarios y disponibilidad','Confirmar productos disponibles, faltantes, vencimientos, porciones y mermas.'],
+  ['Novedades operativas','Comunicar cambios de receta, promociones o instrucciones de gerencia.'],
+  ['Seguridad y cumplimiento','Mantener áreas despejadas, cuidar equipos y cumplir normas del aeropuerto.'],
+  ['Compromisos del turno','Asignar responsables para ventas, inventarios, limpieza y seguimiento.'],
+  ['Cierre del briefing','Confirmar dudas, reforzar metas y cerrar con energía positiva.']
+];
+
+function $(id){ return document.getElementById(id); }
+function trimText(v){ return String(v || '').replace(/^\s+|\s+$/g,''); }
+function texto(id){
+  var el = $(id);
+  var v = el ? trimText(el.value) : '';
+  return v ? v : 'No indicado';
+}
+function dinero(id){
+  var el = $(id);
+  var v = el ? trimText(el.value) : '';
+  if(v === '' || isNaN(Number(v))) return 'No indicado';
+  return '$' + Number(v).toFixed(2);
+}
+function dos(n){
+  n = String(n);
+  return n.length < 2 ? '0' + n : n;
+}
+function normalizarNombre(v){
+  return String(v || '').replace(/[^A-Za-z0-9]/g,'_');
+}
+function esIOS(){
+  var ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function codigoControl(){
+  var f = texto('fecha').replace(/-/g,'');
+  var c = texto('cdc').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,8) || 'CDC';
+  var t = texto('turno').replace(/[^A-Za-z0-9]/g,'').toUpperCase() || 'TURNO';
+  var d = new Date();
+  return 'BRF-' + c + '-' + t + '-' + f + '-' + dos(d.getHours()) + dos(d.getMinutes()) + dos(d.getSeconds());
+}
+function archivosEvidencia(){
+  var input = $('evidencia');
+  if(!input || !input.files || input.files.length === 0) return 'No indicado';
+  var nombres = [];
+  for(var i=0; i<input.files.length; i++){ nombres.push(input.files[i].name); }
+  return nombres.join(', ');
+}
+function mostrarMensaje(t){
+  var m = $('msg');
+  var e = $('err');
+  if(e) e.style.display = 'none';
+  if(m){
+    m.textContent = t;
+    m.style.display = 'block';
+    setTimeout(function(){ m.style.display = 'none'; }, 5000);
+  }
+}
+function mostrarError(t){
+  var m = $('msg');
+  var e = $('err');
+  if(m) m.style.display = 'none';
+  if(e){
+    e.textContent = t;
+    e.style.display = 'block';
+    setTimeout(function(){ e.style.display = 'none'; }, 8000);
+  }else{
+    alert(t);
+  }
+}
+function irAElemento(el){
+  if(!el) return;
+  try{ el.scrollIntoView({behavior:'smooth', block:'center'}); }
+  catch(err){ el.scrollIntoView(true); }
+}
+function validarObligatorios(){
+  var faltantes = [];
+  var primerCampo = null;
+  var campos = [
+    ['fecha','Fecha'],
+    ['turno','Turno'],
+    ['cdc','CDC'],
+    ['supervisor','Supervisor']
+  ];
+  for(var i=0; i<campos.length; i++){
+    if(texto(campos[i][0]) === 'No indicado'){
+      faltantes.push(campos[i][1]);
+      if(!primerCampo) primerCampo = $(campos[i][0]);
+    }
+  }
+  if(faltantes.length){
+    mostrarError('Complete los campos obligatorios: ' + faltantes.join(', ') + '.');
+    irAElemento(primerCampo);
+    if(primerCampo && primerCampo.focus){ try{ primerCampo.focus(); }catch(err){} }
+    return false;
+  }
+  return true;
+}
+function construirInforme(){
+  var lineasChecklist = [];
+  for(var i=0; i<puntos.length; i++){
+    var chk = $('chk' + i);
+    var marcado = chk && chk.checked ? '[X]' : '[ ]';
+    var nota = texto('note' + i);
+    var linea = marcado + ' ' + (i+1) + '. ' + puntos[i][0];
+    if(nota !== 'No indicado') linea += ': ' + nota;
+    lineasChecklist.push(linea);
+  }
+  var confirmado = $('confirmacion') && $('confirmacion').checked ? 'Sí' : 'No';
+  var generado = new Date().toLocaleString('es-PA');
+  return 'CONSTANCIA DE BRIEFING OPERATIVO AM / PM\n' +
+    'Código de control: ' + codigoControl() + '\n' +
+    'Generado: ' + generado + '\n\n' +
+    'DATOS GENERALES\n' +
+    'Fecha: ' + texto('fecha') + '\n' +
+    'Hora: ' + texto('hora') + '\n' +
+    'Turno: ' + texto('turno') + '\n' +
+    'CDC: ' + texto('cdc') + '\n' +
+    'Supervisor: ' + texto('supervisor') + '\n' +
+    'Cantidad de presentes: ' + texto('presentes') + '\n' +
+    'Colaboradores presentes: ' + texto('nombresPresentes') + '\n\n' +
+    'PRODUCTO FOCO\n' +
+    'Alimento: ' + texto('alimento') + '\n' +
+    'Bebida: ' + texto('bebida') + '\n' +
+    'Estrategia: ' + texto('estrategia') + '\n\n' +
+    'OBJETIVOS DE VENTA\n' +
+    'Meta por salonero: ' + dinero('metaSalonero') + '\n' +
+    'Meta por cajero: ' + dinero('metaCajero') + '\n' +
+    'Meta general CDC: ' + dinero('metaGeneral') + '\n\n' +
+    'CHECKLIST\n' + lineasChecklist.join('\n') + '\n\n' +
+    'INVENTARIO Y NOVEDADES\n' +
+    'Productos disponibles / faltantes: ' + texto('inventario') + '\n' +
+    'Mermas / vencimientos / porciones: ' + texto('mermas') + '\n' +
+    'Novedades operativas: ' + texto('novedades') + '\n\n' +
+    'COMPROMISOS DEL TURNO\n' + texto('compromisos') + '\n\n' +
+    'EVIDENCIA\n' +
+    'Archivos seleccionados: ' + archivosEvidencia() + '\n\n' +
+    'CONFIRMACIÓN\n' +
+    'Briefing realizado con el equipo presente: ' + confirmado + '\n\n' +
+    'MENSAJE DE MOTIVACIÓN\n' + texto('motivacion');
+}
+function mostrarInforme(informe){
+  var out = $('output');
+  if(out){
+    out.textContent = informe;
+    out.style.display = 'block';
+  }
+  var section = $('reporteSection') || out;
+  setTimeout(function(){
+    irAElemento(section);
+    if(esIOS()){
+      setTimeout(function(){ try{ window.scrollBy(0, -10); }catch(err){} }, 220);
+    }
+  }, 80);
+}
+function generarInforme(){
+  if(!validarObligatorios()) return '';
+  var informe = construirInforme();
+  mostrarInforme(informe);
+  mostrarMensaje('Informe generado correctamente.');
+  return informe;
+}
+function fallbackCopiar(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.setAttribute('readonly','readonly');
+  ta.style.position = 'fixed';
+  ta.style.left = '0';
+  ta.style.top = '0';
+  ta.style.width = '1px';
+  ta.style.height = '1px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(err){ ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function copiarInforme(){
+  var informe = generarInforme();
+  if(!informe) return false;
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    navigator.clipboard.writeText(informe).then(function(){
+      mostrarMensaje('Informe copiado. Abra WhatsApp y péguelo en el chat.');
+    }).catch(function(){
+      if(fallbackCopiar(informe)) mostrarMensaje('Informe copiado. Abra WhatsApp y péguelo en el chat.');
+      else mostrarError('iPhone no permitió copiar automáticamente. Mantenga presionado el informe generado y seleccione copiar.');
+    });
+  }else{
+    if(fallbackCopiar(informe)) mostrarMensaje('Informe copiado. Abra WhatsApp y péguelo en el chat.');
+    else mostrarError('iPhone no permitió copiar automáticamente. Mantenga presionado el informe generado y seleccione copiar.');
+  }
+  return false;
+}
+function abrirWhatsapp(){
+  var informe = generarInforme();
+  if(!informe) return false;
+  var url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(informe);
+  try{
+    window.location.href = url;
+  }catch(err){
+    try{ window.open(url, '_blank'); }catch(e){}
+  }
+  mostrarMensaje('Abriendo WhatsApp con el informe listo para enviar.');
+  return false;
+}
+function dataObj(){
+  var obj = {
+    codigo_control: codigoControl(),
+    generado: new Date().toLocaleString('es-PA'),
+    fecha: texto('fecha'),
+    turno: texto('turno'),
+    cdc: texto('cdc'),
+    supervisor: texto('supervisor'),
+    hora: texto('hora'),
+    presentes: texto('presentes'),
+    nombres_presentes: texto('nombresPresentes'),
+    alimento: texto('alimento'),
+    bebida: texto('bebida'),
+    estrategia: texto('estrategia'),
+    meta_salonero: dinero('metaSalonero'),
+    meta_cajero: dinero('metaCajero'),
+    meta_general: dinero('metaGeneral'),
+    inventario: texto('inventario'),
+    mermas: texto('mermas'),
+    novedades: texto('novedades'),
+    compromisos: texto('compromisos'),
+    evidencia: archivosEvidencia(),
+    confirmacion: ($('confirmacion') && $('confirmacion').checked ? 'Sí':'No'),
+    motivacion: texto('motivacion')
+  };
+  for(var i=0; i<puntos.length; i++){
+    obj['check_' + (i+1)] = $('chk'+i) && $('chk'+i).checked ? 'Sí' : 'No';
+    obj['nota_' + (i+1)] = texto('note'+i);
+  }
+  return obj;
+}
+function guardarLocal(){
+  if(!validarObligatorios()) return false;
+  var key = 'briefings_AM_PM';
+  var arr = [];
+  try{ arr = JSON.parse(localStorage.getItem(key) || '[]'); }catch(err){ arr = []; }
+  arr.push(dataObj());
+  try{
+    localStorage.setItem(key, JSON.stringify(arr));
+    mostrarMensaje('Briefing guardado en este celular.');
+  }catch(err){
+    mostrarError('No se pudo guardar en este celular. Puede generar y copiar el informe.');
+  }
+  return false;
+}
+function descargarArchivo(nombre, contenido, tipo){
+  try{
+    var blob = new Blob([contenido], {type: tipo});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }catch(err){
+    mostrarError('El navegador no permitió descargar el archivo. Use copiar informe o WhatsApp.');
+  }
+}
+function descargarInforme(){
+  var informe = generarInforme();
+  if(!informe) return false;
+  var nombre = 'briefing_' + normalizarNombre(texto('cdc')) + '_' + normalizarNombre(texto('turno')) + '_' + normalizarNombre(texto('fecha')) + '.txt';
+  descargarArchivo(nombre, informe, 'text/plain;charset=utf-8');
+  mostrarMensaje('Informe descargado.');
+  return false;
+}
+function exportarCSV(){
+  if(!validarObligatorios()) return false;
+  var data = [];
+  try{ data = JSON.parse(localStorage.getItem('briefings_AM_PM') || '[]'); }catch(err){ data = []; }
+  if(!data.length) data = [dataObj()];
+  var headers = [];
+  for(var k in data[0]){ if(data[0].hasOwnProperty(k)) headers.push(k); }
+  var rows = [headers.join(',')];
+  for(var i=0; i<data.length; i++){
+    var row = [];
+    for(var j=0; j<headers.length; j++){
+      var valor = data[i][headers[j]] == null ? '' : String(data[i][headers[j]]);
+      row.push('"' + valor.replace(/"/g,'""') + '"');
+    }
+    rows.push(row.join(','));
+  }
+  descargarArchivo('briefing_am_pm.csv', '\ufeff' + rows.join('\n'), 'text/csv;charset=utf-8;');
+  mostrarMensaje('CSV exportado.');
+  return false;
+}
+function imprimirInforme(){
+  var informe = generarInforme();
+  if(!informe) return false;
+  setTimeout(function(){ window.print(); }, 250);
+  return false;
+}
+function limpiarFormulario(){
+  if(confirm('¿Desea limpiar el formulario?')){
+    var form = $('briefingForm');
+    if(form) form.reset();
+    var out = $('output');
+    if(out) out.style.display = 'none';
+    inicializarFechaHora();
+    mostrarMensaje('Formulario limpio.');
+  }
+  return false;
+}
+function inicializarFechaHora(){
+  var d = new Date();
+  var fecha = d.getFullYear() + '-' + dos(d.getMonth()+1) + '-' + dos(d.getDate());
+  if($('fecha') && !$('fecha').value) $('fecha').value = fecha;
+  if($('hora') && !$('hora').value) $('hora').value = dos(d.getHours()) + ':' + dos(d.getMinutes());
+}
+function bind(id, fn){
+  var el = $(id);
+  if(!el) return;
+  el.onclick = function(e){
+    if(e && e.preventDefault) e.preventDefault();
+    fn();
+    return false;
+  };
+}
+function conectarBotones(){
+  bind('btnGenerar', generarInforme);
+  bind('btnCopiar', copiarInforme);
+  bind('btnWhatsapp', abrirWhatsapp);
+  bind('btnGuardar', guardarLocal);
+  bind('btnTXT', descargarInforme);
+  bind('btnCSV', exportarCSV);
+  bind('btnImprimir', imprimirInforme);
+  bind('btnLimpiar', limpiarFormulario);
+}
+function iniciarApp(){
+  inicializarFechaHora();
+  conectarBotones();
+}
+
+window.generarInforme = generarInforme;
+window.copiarInforme = copiarInforme;
+window.abrirWhatsapp = abrirWhatsapp;
+window.guardarLocal = guardarLocal;
+window.descargarInforme = descargarInforme;
+window.exportarCSV = exportarCSV;
+window.imprimirInforme = imprimirInforme;
+window.limpiarFormulario = limpiarFormulario;
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', iniciarApp);
+}else{
+  iniciarApp();
+}
+})();
+
+</script>
+</body>
+</html>
